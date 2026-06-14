@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nuestro Espacio 💕</title>
+<style>
+/* ── TOKENS ─────────────────────────────────────────────────── */
+:root{
+  --pink:#E8547A; --pink-d:#C03060; --pink-glow:rgba(232,84,122,.25);
+  --purple:#7B5EA7; --purple-d:#5A3E8A; --purple-glow:rgba(123,94,167,.25);
+  --gold:#C9963A; --gold-l:#F2E0B0;
+  --bg0:#0D0918; --bg1:#130E20; --bg2:#1C1430;
+  --surface:rgba(255,255,255,.06); --surface2:rgba(255,255,255,.03);
+  --border:rgba(255,255,255,.10); --border2:rgba(255,255,255,.06);
+  --text:#F0ECF8; --muted:rgba(240,236,248,.50); --dim:rgba(240,236,248,.25);
+  --radius:14px; --radius-sm:9px;
+  --font:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:var(--font);
+  background:radial-gradient(ellipse at 20% 0%,#1e0d30 0%,var(--bg0) 60%);
+  color:var(--text);font-size:14px;
+}
+
+/* ── SCROLLABLE AREA ─────────────────────────────────────────── */
+#app{height:100vh;overflow:hidden;display:flex;flex-direction:column}
+#page-wrap{flex:1;overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth}
+#page-wrap::-webkit-scrollbar{width:3px}
+#page-wrap::-webkit-scrollbar-track{background:transparent}
+#page-wrap::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* ── STARS ────────────────────────────────────────────────────── */
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.star{position:absolute;background:white;border-radius:50%;
+  animation:twinkle var(--d,3s) ease-in-out infinite var(--del,0s)}
+@keyframes twinkle{0%,100%{opacity:.05}50%{opacity:.6}}
+
+/* ── LOADING ─────────────────────────────────────────────────── */
+#loading{position:fixed;inset:0;background:var(--bg0);z-index:1000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  transition:opacity .5s}
+#loading.out{opacity:0;pointer-events:none}
+.load-logo{font-size:24px;font-weight:600;letter-spacing:-.01em}
+.load-logo span{color:var(--pink)}
+.load-heart{font-size:40px;animation:hb 1.2s ease-in-out infinite}
+.load-bar{width:160px;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.load-fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--purple));
+  border-radius:2px;animation:loadfill 1.8s ease-out forwards}
+@keyframes loadfill{from{width:0}to{width:100%}}
+.load-text{font-size:12px;color:var(--muted)}
+
+/* ── SPLASH / SELECT USER ────────────────────────────────────── */
+#splash{position:fixed;inset:0;z-index:500;display:none;
+  background:radial-gradient(ellipse at 30% 20%,#2a0e3a 0%,var(--bg0) 65%);
+  flex-direction:column;align-items:center;justify-content:center;padding:24px}
+#splash.show{display:flex}
+.splash-logo{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-bottom:4px}
+.splash-logo span{color:var(--pink)}
+.splash-sub{font-size:13px;color:var(--muted);margin-bottom:40px;text-align:center}
+.splash-title{font-size:16px;font-weight:500;margin-bottom:20px;color:var(--muted)}
+.user-cards{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.user-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:20px;padding:28px 36px;cursor:pointer;
+  transition:all .25s;text-align:center;min-width:150px;
+}
+.user-card:hover{transform:translateY(-4px);border-color:var(--pink);
+  background:var(--pink-glow);box-shadow:0 12px 40px var(--pink-glow)}
+.user-card.z:hover{border-color:var(--purple);background:var(--purple-glow);
+  box-shadow:0 12px 40px var(--purple-glow)}
+.user-av{width:72px;height:72px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;font-weight:700;margin:0 auto 14px;position:relative}
+.av-c{background:linear-gradient(135deg,var(--pink),var(--pink-d))}
+.av-z{background:linear-gradient(135deg,var(--purple),var(--purple-d))}
+.user-name{font-size:18px;font-weight:600;margin-bottom:4px}
+.user-role{font-size:11px;color:var(--muted)}
+.splash-date-row{
+  margin-top:36px;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px 20px;width:100%;max-width:400px;
+}
+.splash-date-lbl{font-size:11px;color:var(--muted);margin-bottom:8px;letter-spacing:.06em;text-transform:uppercase}
+.date-inp{
+  background:transparent;border:.5px solid var(--border2);color:var(--text);
+  border-radius:8px;padding:8px 12px;font-size:13px;width:100%;
+  font-family:var(--font);
+}
+.date-inp:focus{outline:none;border-color:var(--pink)}
+.splash-save-btn{
+  margin-top:10px;width:100%;background:linear-gradient(135deg,var(--pink),var(--purple));
+  border:none;color:white;padding:10px;border-radius:10px;
+  font-size:13px;font-weight:500;cursor:pointer;transition:opacity .2s
+}
+.splash-save-btn:hover{opacity:.85}
+
+/* ── NAV ──────────────────────────────────────────────────────── */
+#nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;border-bottom:1px solid var(--border2);
+  background:rgba(13,9,24,.75);backdrop-filter:blur(16px);
+  position:sticky;top:0;z-index:100;flex-shrink:0;
+}
+.nav-logo{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.nav-logo span{color:var(--pink)}
+.nav-tabs{display:flex;gap:2px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.nav-tabs::-webkit-scrollbar{display:none}
+.tab{
+  padding:5px 11px;border-radius:20px;font-size:11.5px;cursor:pointer;
+  border:none;background:transparent;color:var(--muted);
+  transition:all .18s;white-space:nowrap;font-family:var(--font)
+}
+.tab:hover{color:var(--text);background:var(--surface)}
+.tab.active{background:var(--pink);color:white;font-weight:500}
+.nav-avs{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.nav-av{
+  width:28px;height:28px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:600;border:1.5px solid var(--pink);
+  position:relative;cursor:pointer;
+}
+.nav-av.z-av{border-color:var(--purple)}
+.online-dot{
+  width:7px;height:7px;border-radius:50%;
+  border:1.5px solid var(--bg0);
+  position:absolute;bottom:-1px;right:-1px;
+}
+
+/* ── PAGES ────────────────────────────────────────────────────── */
+.page{display:none;padding:16px;max-width:780px;margin:0 auto;position:relative;z-index:5}
+.page.active{display:block}
+
+/* ── SHARED COMPONENTS ───────────────────────────────────────── */
+.section-lbl{
+  font-size:10px;font-weight:500;letter-spacing:.1em;color:var(--muted);
+  text-transform:uppercase;margin-bottom:10px;margin-top:20px
+}
+.section-lbl:first-child{margin-top:0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.card+.card{margin-top:10px}
+.btn{
+  border:none;padding:9px 18px;border-radius:24px;font-size:12.5px;
+  font-weight:500;cursor:pointer;transition:all .15s;font-family:var(--font)
+}
+.btn-primary{background:var(--pink);color:white}
+.btn-primary:hover{background:var(--pink-d)}
+.btn-primary:disabled{opacity:.45;cursor:default}
+.btn-grad{background:linear-gradient(135deg,var(--pink),var(--purple));color:white}
+.btn-grad:hover{opacity:.88}
+.btn-ghost{background:var(--surface);border:1px solid var(--border);color:var(--muted)}
+.btn-ghost:hover{border-color:var(--pink);color:var(--text)}
+.btn-block{width:100%;display:block}
+.row{display:flex;gap:8px}
+.row.wrap{flex-wrap:wrap}
+.col{flex:1}
+input[type=text],input[type=date],textarea{
+  background:var(--surface2);border:1px solid var(--border2);
+  color:var(--text);border-radius:var(--radius-sm);
+  padding:9px 12px;font-size:13px;font-family:var(--font);
+  width:100%;transition:border-color .15s
+}
+input[type=text]:focus,input[type=date]:focus,textarea:focus{
+  outline:none;border-color:var(--pink)
+}
+
+/* ── TOAST ────────────────────────────────────────────────────── */
+#toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(60px);
+  background:rgba(30,20,48,.95);color:var(--text);
+  padding:10px 20px;border-radius:24px;font-size:12.5px;
+  border:1px solid var(--border);backdrop-filter:blur(12px);
+  z-index:999;transition:transform .3s,opacity .3s;opacity:0;pointer-events:none;
+  white-space:nowrap;
+}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* ── SYNC BADGE ──────────────────────────────────────────────── */
+#sync-badge{
+  position:fixed;top:52px;right:10px;
+  background:rgba(13,9,24,.85);border:1px solid var(--border);
+  border-radius:10px;padding:4px 10px;font-size:10px;
+  display:flex;align-items:center;gap:5px;z-index:200;
+  backdrop-filter:blur(8px);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   DASHBOARD
+══════════════════════════════════════════════════════════════ */
+.hero{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:18px;padding:22px;text-align:center;margin-bottom:4px;
+}
+.av-pair{display:flex;justify-content:center;align-items:center;gap:18px;margin-bottom:12px}
+.av-hero{
+  width:60px;height:60px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;font-weight:700;position:relative;
+}
+.av-ring{
+  position:absolute;inset:-4px;border-radius:50%;
+  border:2px solid transparent;
+  background:linear-gradient(var(--bg0),var(--bg0)) padding-box,
+             linear-gradient(135deg,var(--pink),var(--purple)) border-box;
+  animation:pring 2.5s ease-in-out infinite
+}
+@keyframes pring{0%,100%{opacity:1}50%{opacity:.25}}
+.heart-beat{font-size:22px;animation:hb 1.4s ease-in-out infinite}
+@keyframes hb{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+.greeting{font-size:16px;font-weight:600;margin-bottom:4px}
+.greeting em{color:var(--pink);font-style:normal}
+.counter-pill{
+  display:inline-flex;align-items:baseline;gap:6px;
+  background:rgba(232,84,122,.12);border:1px solid rgba(232,84,122,.28);
+  border-radius:24px;padding:7px 18px;margin-top:10px
+}
+.counter-num{font-size:26px;font-weight:700;color:var(--pink)}
+.counter-lbl{font-size:12px;color:var(--muted)}
+
+.xp-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:12px 14px;
+}
+.xp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.lvl-pill{
+  background:linear-gradient(135deg,var(--pink),var(--purple));
+  border-radius:12px;padding:3px 10px;font-size:11px;font-weight:500
+}
+.xp-track{height:5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}
+.xp-bar{
+  height:100%;border-radius:3px;
+  background:linear-gradient(90deg,var(--pink),var(--purple));
+  transition:width 1s ease
+}
+
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:480px){.grid-4{grid-template-columns:repeat(4,1fr)}}
+.mod-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px 6px;text-align:center;cursor:pointer;
+  transition:all .2s;
+}
+.mod-card:hover{border-color:var(--pink);background:var(--pink-glow);transform:translateY(-2px)}
+.mod-icon{font-size:22px;margin-bottom:5px;display:block}
+.mod-lbl{font-size:10px;color:var(--muted);line-height:1.3}
+
+.feed-list{display:flex;flex-direction:column;gap:7px;margin-bottom:20px}
+.feed-item{
+  display:flex;align-items:center;gap:9px;
+  background:var(--surface2);border:1px solid var(--border2);
+  border-radius:var(--radius-sm);padding:9px 11px;font-size:11.5px
+}
+.fdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.ftime{color:var(--dim);font-size:10px;margin-left:auto;white-space:nowrap}
+
+/* ══════════════════════════════════════════════════════════════
+   GAMES
+══════════════════════════════════════════════════════════════ */
+.compat-banner{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px;margin-bottom:4px;
+  display:flex;align-items:center;gap:14px
+}
+.compat-pct{font-size:34px;font-weight:700;color:var(--pink)}
+.compat-bar-wrap{flex:1}
+.compat-bar{height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;margin-top:5px}
+.compat-fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--gold));border-radius:2px;transition:width 1s ease}
+
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.game-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px;cursor:pointer;transition:all .2s;overflow:hidden;
+}
+.game-card:hover{border-color:var(--purple);transform:translateY(-2px);background:var(--purple-glow)}
+
+#game-play-area{margin-top:14px}
+
+/* ══════════════════════════════════════════════════════════════
+   DRAW
+══════════════════════════════════════════════════════════════ */
+.draw-bar{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:8px 12px;margin-bottom:10px
+}
+.c-dot{
+  width:22px;height:22px;border-radius:50%;cursor:pointer;
+  border:2px solid transparent;transition:transform .15s;flex-shrink:0
+}
+.c-dot.sel,.c-dot:hover{border-color:white;transform:scale(1.2)}
+.tool-btn{
+  padding:4px 9px;border-radius:7px;font-size:11px;
+  border:1px solid var(--border);background:transparent;
+  color:var(--muted);cursor:pointer;transition:all .15s;font-family:var(--font)
+}
+.tool-btn.sel,.tool-btn:hover{background:var(--pink);color:white;border-color:var(--pink)}
+#draw-canvas{
+  border:1px solid var(--border);border-radius:var(--radius-sm);
+  cursor:crosshair;display:block;touch-action:none;
+  width:100%;max-width:700px;
+}
+.draw-hint{font-size:11px;color:var(--muted);margin-top:6px;display:flex;gap:14px;flex-wrap:wrap}
+
+/* ══════════════════════════════════════════════════════════════
+   WHEEL
+══════════════════════════════════════════════════════════════ */
+#wheel-wrap{text-align:center;padding:4px 0 8px}
+#wcanvas{display:block;margin:0 auto;max-width:100%}
+.activity-result{
+  background:linear-gradient(135deg,rgba(123,94,167,.18),rgba(232,84,122,.12));
+  border:1px solid var(--border);border-left:3px solid var(--pink);
+  border-radius:var(--radius);padding:16px;margin-top:14px;
+  animation:fadeUp .35s ease-out
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.act-cat{font-size:10px;letter-spacing:.08em;color:var(--pink);text-transform:uppercase;font-weight:500;margin-bottom:4px}
+.act-title{font-size:16px;font-weight:600;margin-bottom:6px}
+.act-desc{font-size:12.5px;color:var(--muted);line-height:1.55;margin-bottom:10px}
+.act-meta{display:flex;gap:14px;font-size:11px;color:var(--dim);margin-bottom:12px}
+
+/* ══════════════════════════════════════════════════════════════
+   TRUTH OR DARE
+══════════════════════════════════════════════════════════════ */
+.tod-turn-bar{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:11px 14px;
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:12px
+}
+.tod-cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tod-cat-btn{
+  padding:5px 13px;border-radius:16px;font-size:11.5px;cursor:pointer;
+  border:1px solid var(--border);background:transparent;color:var(--muted);
+  transition:all .18s;font-family:var(--font)
+}
+.tod-cat-btn.sel{background:rgba(232,84,122,.2);border-color:var(--pink);color:white}
+
+.flip-wrap{perspective:700px;width:100%;height:170px;cursor:pointer;margin-bottom:12px}
+.flip-inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip-wrap.flipped .flip-inner{transform:rotateY(180deg)}
+.flip-side{
+  position:absolute;inset:0;backface-visibility:hidden;
+  border-radius:var(--radius);display:flex;align-items:center;justify-content:center;
+  padding:20px;text-align:center;border:1px solid var(--border)
+}
+.flip-front{background:linear-gradient(135deg,rgba(232,84,122,.15),rgba(123,94,167,.15));flex-direction:column;gap:8px;font-size:32px}
+.flip-back{
+  background:linear-gradient(135deg,rgba(123,94,167,.2),rgba(232,84,122,.12));
+  transform:rotateY(180deg);flex-direction:column;gap:10px
+}
+.tod-type-pill{
+  font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;
+  padding:3px 11px;border-radius:10px;
+  background:rgba(232,84,122,.2);color:var(--pink)
+}
+.tod-type-pill.reto{background:rgba(201,150,58,.2);color:var(--gold)}
+.tod-q{font-size:14px;font-weight:500;line-height:1.45}
+
+.tod-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.tod-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;text-align:center}
+.tod-stat-num{font-size:22px;font-weight:600;color:var(--pink)}
+.tod-stat-num.reto-c{color:var(--gold)}
+
+/* ══════════════════════════════════════════════════════════════
+   DATE MODE
+══════════════════════════════════════════════════════════════ */
+.date-hero{
+  background:linear-gradient(135deg,rgba(232,84,122,.12),rgba(123,94,167,.18));
+  border:1px solid var(--border);border-radius:18px;
+  padding:28px 20px;text-align:center;margin-bottom:16px
+}
+.dur-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.dur-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px;text-align:center;cursor:pointer;transition:all .2s
+}
+.dur-card:hover,.dur-card.sel{border-color:var(--pink);background:var(--pink-glow)}
+.dur-card .dur-icon{font-size:26px;margin-bottom:6px}
+.dur-card .dur-name{font-size:13px;font-weight:500;margin-bottom:2px}
+.dur-card .dur-sub{font-size:11px;color:var(--muted)}
+
+.steps-bar{display:flex;gap:4px;margin-bottom:16px}
+.step-dot{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.1);transition:background .4s}
+.step-dot.done{background:linear-gradient(90deg,var(--pink),var(--purple))}
+.step-dot.cur{background:var(--pink)}
+
+.date-step-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;margin-bottom:14px
+}
+.step-badge{font-size:10px;letter-spacing:.08em;color:var(--pink);text-transform:uppercase;font-weight:500;margin-bottom:6px}
+.step-title{font-size:18px;font-weight:600;margin-bottom:10px}
+.step-desc{font-size:13px;color:var(--muted);line-height:1.65;white-space:pre-line}
+
+/* ══════════════════════════════════════════════════════════════
+   CAPSULES
+══════════════════════════════════════════════════════════════ */
+.cap-cta{
+  background:linear-gradient(135deg,rgba(201,150,58,.12),rgba(232,84,122,.08));
+  border:1px solid rgba(201,150,58,.3);border-radius:var(--radius);
+  padding:16px;margin-bottom:4px;display:flex;align-items:center;gap:14px;cursor:pointer;
+  transition:all .2s
+}
+.cap-cta:hover{border-color:var(--gold)}
+.cap-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px;
+}
+.cap-card+.cap-card{margin-top:9px}
+.cap-card.highlight{border-left:3px solid var(--gold)}
+.cap-progress{height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;margin:8px 0 4px}
+.cap-prog-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--gold),var(--pink))}
+.cap-form{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-top:10px}
+.cap-form textarea{resize:vertical;min-height:80px;margin-bottom:8px}
+
+/* ══════════════════════════════════════════════════════════════
+   PROFILE
+══════════════════════════════════════════════════════════════ */
+.prof-hero{
+  background:linear-gradient(135deg,rgba(232,84,122,.13),rgba(123,94,167,.18));
+  border:1px solid var(--border);border-radius:18px;
+  padding:20px;text-align:center;margin-bottom:4px
+}
+.prof-avs{display:flex;justify-content:center;margin-bottom:12px}
+.prof-av{
+  width:60px;height:60px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;font-weight:700;border:2px solid var(--bg0)
+}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;text-align:center}
+.stat-num{font-size:22px;font-weight:700;color:var(--pink)}
+.stat-lbl{font-size:10px;color:var(--muted)}
+.badge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.badge-box{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:10px;text-align:center;
+  cursor:pointer;transition:all .2s;font-size:20px
+}
+.badge-box:hover{transform:scale(1.06)}
+.badge-box.locked{opacity:.28;filter:grayscale(1)}
+.badge-lbl{font-size:9.5px;color:var(--muted);margin-top:3px;line-height:1.25}
+</style>
+</head>
+<body>
+<div id="stars"></div>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="load-heart">💕</div>
+  <div class="load-logo">Nuestro <span>Espacio</span></div>
+  <div class="load-bar"><div class="load-fill"></div></div>
+  <div class="load-text">Conectando con Firebase…</div>
+</div>
+
+<!-- SPLASH: SELECT USER -->
+<div id="splash">
+  <div class="splash-logo">Nuestro <span>Espacio</span> 💕</div>
+  <div class="splash-sub">Tu espacio privado, solo para los dos</div>
+  <div class="splash-title">¿Quién eres tú hoy?</div>
+  <div class="user-cards">
+    <div class="user-card" onclick="selectUser('carlos')">
+      <div class="user-av av-c">C</div>
+      <div class="user-name">Carlos</div>
+      <div class="user-role">Tu espacio 💙</div>
+    </div>
+    <div class="user-card z" onclick="selectUser('zulett')">
+      <div class="user-av av-z">Z</div>
+      <div class="user-name">Zulett</div>
+      <div class="user-role">Tu espacio 💜</div>
+    </div>
+  </div>
+  <div class="splash-date-row">
+    <div class="splash-date-lbl">📅 ¿Desde cuándo están juntos?</div>
+    <input type="date" id="rel-date-input" class="date-inp">
+    <button class="splash-save-btn" onclick="saveRelDate()">Guardar fecha de inicio 💕</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none">
+  <nav id="nav">
+    <span class="nav-logo">Nuestro <span>Espacio</span></span>
+    <div class="nav-tabs">
+      <button class="tab active" onclick="go('dashboard',this)">Inicio</button>
+      <button class="tab" onclick="go('games',this)">Juegos</button>
+      <button class="tab" onclick="go('draw',this)">🎨 Dibujar</button>
+      <button class="tab" onclick="go('wheel',this)">Ruleta</button>
+      <button class="tab" onclick="go('tod',this)">🎲 V.o Reto</button>
+      <button class="tab" onclick="go('date',this)">💑 Cita</button>
+      <button class="tab" onclick="go('capsules',this)">⏳ Cápsulas</button>
+      <button class="tab" onclick="go('profile',this)">Perfil</button>
+    </div>
+    <div class="nav-avs">
+      <div class="nav-av av-c" id="nav-av-c" title="Carlos">C<div class="online-dot" id="dot-c" style="background:#4ade80"></div></div>
+      <div class="nav-av z-av av-z" id="nav-av-z" title="Zulett">Z<div class="online-dot" id="dot-z" style="background:#888"></div></div>
+    </div>
+  </nav>
+
+  <div id="sync-badge"><div class="online-dot" id="sync-dot" style="position:static;background:#4ade80;border:none;width:6px;height:6px"></div><span id="sync-txt">Firebase</span></div>
+
+  <div id="page-wrap">
+
+    <!-- ══ DASHBOARD ══ -->
+    <div id="page-dashboard" class="page active">
+      <div class="hero">
+        <div class="av-pair">
+          <div class="av-hero av-c" style="position:relative"><div class="av-ring"></div>C</div>
+          <div class="heart-beat">💗</div>
+          <div class="av-hero av-z">Z</div>
+        </div>
+        <div class="greeting" id="greeting">Hola, <em id="user-greeting-name">Carlos</em> ✨</div>
+        <div style="font-size:11.5px;color:var(--muted)" id="date-display"></div>
+        <div class="counter-pill">
+          <span class="counter-num" id="days-num">0</span>
+          <span class="counter-lbl">días juntos 💛</span>
+        </div>
+      </div>
+
+      <div class="xp-card" style="margin-top:10px">
+        <div class="xp-row">
+          <span class="lvl-pill" id="lvl-pill">Nivel 1 · Nuevos Viajeros</span>
+          <span style="font-size:11px;color:var(--muted)" id="xp-lbl">0 / 500 XP</span>
+        </div>
+        <div class="xp-track"><div class="xp-bar" id="xp-bar" style="width:0%"></div></div>
+      </div>
+
+      <div class="section-lbl">Accesos rápidos</div>
+      <div class="grid-4">
+        <div class="mod-card" onclick="go('games',null)"><span class="mod-icon">🎮</span><div class="mod-lbl">Juegos</div></div>
+        <div class="mod-card" onclick="go('draw',null)"><span class="mod-icon">🎨</span><div class="mod-lbl">Dibujar</div></div>
+        <div class="mod-card" onclick="go('wheel',null)"><span class="mod-icon">🎡</span><div class="mod-lbl">Ruleta</div></div>
+        <div class="mod-card" onclick="go('tod',null)"><span class="mod-icon">🎲</span><div class="mod-lbl">V.o Reto</div></div>
+        <div class="mod-card" onclick="go('date',null)"><span class="mod-icon">💑</span><div class="mod-lbl">Modo Cita</div></div>
+        <div class="mod-card" onclick="go('capsules',null)"><span class="mod-icon">⏳</span><div class="mod-lbl">Cápsulas</div></div>
+        <div class="mod-card" onclick="go('profile',null)"><span class="mod-icon">👤</span><div class="mod-lbl">Perfil</div></div>
+        <div class="mod-card" onclick="switchUser()"><span class="mod-icon">🔄</span><div class="mod-lbl">Cambiar</div></div>
+      </div>
+
+      <div class="section-lbl">Actividad reciente</div>
+      <div class="feed-list" id="feed-list">
+        <div class="feed-item" style="color:var(--muted);font-size:12px">Sin actividad aún — ¡empiecen su primera aventura! 💕</div>
+      </div>
+    </div>
+
+    <!-- ══ GAMES ══ -->
+    <div id="page-games" class="page">
+      <div class="compat-banner">
+        <div class="compat-pct" id="compat-num">78%</div>
+        <div class="compat-bar-wrap">
+          <div style="font-size:13px;font-weight:500">Compatibilidad acumulada</div>
+          <div style="font-size:11px;color:var(--muted)" id="games-played-lbl">Basada en 0 partidas</div>
+          <div class="compat-bar"><div class="compat-fill" id="compat-fill" style="width:78%"></div></div>
+        </div>
+      </div>
+      <div class="section-lbl">Elige un juego</div>
+      <div class="grid-2">
+        <div class="game-card" onclick="startGame('trivia')"><div style="font-size:26px;margin-bottom:6px">🧠</div><div style="font-size:13px;font-weight:500;margin-bottom:3px">Trivia de la relación</div><div style="font-size:11px;color:var(--muted)">¿Cuánto saben el uno del otro?</div></div>
+        <div class="game-card" onclick="startGame('prefer')"><div style="font-size:26px;margin-bottom:6px">⚡</div><div style="font-size:13px;font-weight:500;margin-bottom:3px">¿Qué prefieres?</div><div style="font-size:11px;color:var(--muted)">Elige y comparen</div></div>
+        <div class="game-card" onclick="startGame('complete')"><div style="font-size:26px;margin-bottom:6px">✍️</div><div style="font-size:13px;font-weight:500;margin-bottom:3px">Completa la frase</div><div style="font-size:11px;color:var(--muted)">Terminen lo que empezaron</div></div>
+        <div class="game-card" onclick="startGame('likely')"><div style="font-size:26px;margin-bottom:6px">🙋</div><div style="font-size:13px;font-weight:500;margin-bottom:3px">¿Quién es más probable?</div><div style="font-size:11px;color:var(--muted)">El más revelador y divertido</div></div>
+        <div class="game-card" onclick="startGame('guess')"><div style="font-size:26px;margin-bottom:6px">🎯</div><div style="font-size:13px;font-weight:500;margin-bottom:3px">Adivina mi respuesta</div><div style="font-size:11px;color:var(--muted)">Responde y déjalo adivinar</div></div>
+        <div class="game-card" onclick="startGame('compat')"><div style="font-size:26px;margin-bottom:6px">💞</div><div style="font-size:13px;font-weight:500;margin-bottom:3px">Compatibilidad</div><div style="font-size:11px;color:var(--muted)">Mismas preguntas, ¿iguales?</div></div>
+      </div>
+      <div id="game-play-area"></div>
+    </div>
+
+    <!-- ══ DRAW ══ -->
+    <div id="page-draw" class="page">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="font-size:15px;font-weight:600">🎨 Dibujar juntos</div>
+        <div id="draw-sync-badge" style="font-size:10px;padding:3px 9px;border-radius:8px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.25);color:#4ade80">● Sincronizado</div>
+      </div>
+      <div class="draw-bar">
+        <span style="font-size:11px;color:var(--muted)">Color:</span>
+        <div class="c-dot sel" style="background:#E8547A" onclick="setDrawColor('#E8547A',this)"></div>
+        <div class="c-dot" style="background:#7B5EA7" onclick="setDrawColor('#7B5EA7',this)"></div>
+        <div class="c-dot" style="background:#4A9FE0" onclick="setDrawColor('#4A9FE0',this)"></div>
+        <div class="c-dot" style="background:#4ABF8A" onclick="setDrawColor('#4ABF8A',this)"></div>
+        <div class="c-dot" style="background:#E8C43A" onclick="setDrawColor('#E8C43A',this)"></div>
+        <div class="c-dot" style="background:#FF8C42" onclick="setDrawColor('#FF8C42',this)"></div>
+        <div class="c-dot" style="background:#F0ECF8" onclick="setDrawColor('#F0ECF8',this)"></div>
+        <div class="c-dot" style="background:#1A1523;border:1px solid var(--border)" onclick="setDrawColor('#1A1523',this)"></div>
+        <span style="font-size:11px;color:var(--muted)">Tamaño:</span>
+        <input type="range" min="2" max="28" value="5" id="brush-sz" style="width:65px;accent-color:var(--pink)" oninput="curBrush=+this.value">
+        <button class="tool-btn sel" id="btn-pen" onclick="setDrawTool('draw',this)">✏️ Dibujar</button>
+        <button class="tool-btn" id="btn-erase" onclick="setDrawTool('erase',this)">⬜ Borrar</button>
+        <button class="tool-btn" onclick="clearDraw()">🗑️ Limpiar</button>
+        <button class="btn btn-primary" style="padding:5px 12px;font-size:11px;border-radius:8px" onclick="saveDraw()">💾 Guardar</button>
+      </div>
+      <canvas id="draw-canvas" width="700" height="380"></canvas>
+      <div class="draw-hint">
+        <span id="my-color-hint"><span style="color:var(--pink)">●</span> Tu trazo</span>
+        <span id="partner-color-hint"><span style="color:#7B5EA7">●</span> Trazo de la pareja (tiempo real)</span>
+        <span id="draw-status-txt">Listo</span>
+      </div>
+      <div style="margin-top:10px" id="saved-list"></div>
+    </div>
+
+    <!-- ══ WHEEL ══ -->
+    <div id="page-wheel" class="page">
+      <div id="wheel-wrap">
+        <canvas id="wcanvas" width="280" height="280"></canvas>
+        <br>
+        <button class="btn btn-grad" id="spin-btn" style="margin-top:10px;padding:10px 28px" onclick="spinWheel()">🎲 Girar ruleta</button>
+      </div>
+      <div id="wheel-result"></div>
+    </div>
+
+    <!-- ══ TRUTH OR DARE ══ -->
+    <div id="page-tod" class="page">
+      <div style="font-size:15px;font-weight:600;margin-bottom:12px">🎲 Verdad o Reto</div>
+      <div class="tod-turn-bar" id="tod-turn-bar">
+        <div style="display:flex;align-items:center;gap:9px">
+          <div id="turn-av" class="nav-av av-c" style="width:32px;height:32px;font-size:13px">C</div>
+          <div>
+            <div style="font-weight:500;font-size:13px" id="turn-name">Turno de Carlos</div>
+            <div style="font-size:10px;color:var(--muted)">Elige verdad o reto</div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--muted)" id="tod-round-lbl">Ronda 1</div>
+      </div>
+      <div class="tod-cats">
+        <button class="tod-cat-btn sel" onclick="setTodCat('suave',this)">☁️ Suave</button>
+        <button class="tod-cat-btn" onclick="setTodCat('romantica',this)">💕 Romántica</button>
+        <button class="tod-cat-btn" onclick="setTodCat('profunda',this)">🌌 Profunda</button>
+        <button class="tod-cat-btn" onclick="setTodCat('atrevida',this)">🔥 Atrevida</button>
+      </div>
+      <div class="flip-wrap" id="flip-wrap" onclick="flipTod()">
+        <div class="flip-inner">
+          <div class="flip-side flip-front">
+            <div>🃏</div>
+            <div style="font-size:12px;color:var(--muted)">Toca para revelar</div>
+          </div>
+          <div class="flip-side flip-back">
+            <div class="tod-type-pill" id="tod-pill">VERDAD</div>
+            <div class="tod-q" id="tod-q-text">¿Cuál es tu recuerdo favorito conmigo?</div>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="gap:8px;margin-bottom:12px">
+        <button class="btn btn-primary col" onclick="chooseTod('verdad')">💬 Verdad</button>
+        <button class="btn btn-ghost col" style="border:1px solid var(--gold);color:var(--gold)" onclick="chooseTod('reto')">⚡ Reto</button>
+        <button class="btn btn-ghost" onclick="nextTod()">↩ Siguiente</button>
+      </div>
+      <div class="tod-stats">
+        <div class="tod-stat"><div class="tod-stat-num" id="v-count">0</div><div style="font-size:10px;color:var(--muted)">Verdades respondidas</div></div>
+        <div class="tod-stat"><div class="tod-stat-num reto-c" id="r-count">0</div><div style="font-size:10px;color:var(--muted)">Retos completados</div></div>
+      </div>
+    </div>
+
+    <!-- ══ DATE MODE ══ -->
+    <div id="page-date" class="page">
+      <div id="date-select">
+        <div class="date-hero">
+          <div style="font-size:36px;margin-bottom:10px">💑</div>
+          <div style="font-size:20px;font-weight:700;margin-bottom:6px">Modo Cita</div>
+          <div style="font-size:12.5px;color:var(--muted);max-width:320px;margin:0 auto">Una experiencia guiada y romántica para vivir juntos, sin importar la distancia.</div>
+        </div>
+        <div class="section-lbl">¿Cuánto tiempo tienen?</div>
+        <div class="dur-grid">
+          <div class="dur-card" onclick="pickDur(30,this)"><div class="dur-icon">☕</div><div class="dur-name">30 minutos</div><div class="dur-sub">Cita express</div></div>
+          <div class="dur-card sel" onclick="pickDur(60,this)"><div class="dur-icon">🌙</div><div class="dur-name">1 hora</div><div class="dur-sub">La más completa</div></div>
+          <div class="dur-card" onclick="pickDur(120,this)"><div class="dur-icon">✨</div><div class="dur-name">2 horas</div><div class="dur-sub">Noche especial</div></div>
+          <div class="dur-card" onclick="pickDur(0,this)"><div class="dur-icon">🌟</div><div class="dur-name">Sin límite</div><div class="dur-sub">Fluye natural</div></div>
+        </div>
+        <button class="btn btn-grad btn-block" style="padding:13px;font-size:14px" onclick="startDateMode()">💕 Iniciar nuestra cita</button>
+      </div>
+      <div id="date-flow" style="display:none">
+        <div class="steps-bar" id="steps-bar"></div>
+        <div id="date-step-card"></div>
+        <div class="row">
+          <button class="btn btn-ghost" id="date-back" style="display:none" onclick="stepBack()">← Anterior</button>
+          <button class="btn btn-primary col" id="date-next" onclick="stepNext()">Siguiente →</button>
+        </div>
+      </div>
+      <div id="date-summary" style="display:none"></div>
+    </div>
+
+    <!-- ══ CAPSULES ══ -->
+    <div id="page-capsules" class="page">
+      <div class="cap-cta" onclick="toggleCapForm()">
+        <div style="font-size:30px">📮</div>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:500;margin-bottom:3px">Crear nueva cápsula del tiempo</div>
+          <div style="font-size:11px;color:var(--muted)">Mensaje, fotos o voz para el futuro</div>
+        </div>
+        <button class="btn btn-ghost" style="font-size:11px;padding:6px 14px">+ Crear</button>
+      </div>
+      <div id="cap-form" class="cap-form" style="display:none">
+        <div style="font-size:13px;font-weight:500;margin-bottom:10px">📝 Nueva cápsula</div>
+        <input type="text" id="cap-title" placeholder="Título (ej: Para cuando nos veamos…)" style="margin-bottom:8px">
+        <textarea id="cap-msg" placeholder="Escribe tu mensaje…" style="resize:vertical;min-height:90px;margin-bottom:8px"></textarea>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+          <label style="font-size:11px;color:var(--muted)">📅 Abrir el:</label>
+          <input type="date" id="cap-open-date" style="flex:1;min-width:140px">
+        </div>
+        <div class="row">
+          <button class="btn btn-primary col" onclick="saveCapsule()">💾 Sellar cápsula</button>
+          <button class="btn btn-ghost" onclick="toggleCapForm()">Cancelar</button>
+        </div>
+      </div>
+      <div class="section-lbl" style="margin-top:18px">Cápsulas pendientes</div>
+      <div id="caps-pending"><div class="card" style="color:var(--muted);font-size:12px">Aún no hay cápsulas. ¡Crea la primera! 💌</div></div>
+      <div class="section-lbl">Álbum — cápsulas abiertas</div>
+      <div id="caps-opened"><div class="card" style="color:var(--muted);font-size:12px">Aquí aparecerán las cápsulas que ya abrieron 📖</div></div>
+    </div>
+
+    <!-- ══ PROFILE ══ -->
+    <div id="page-profile" class="page">
+      <div class="prof-hero">
+        <div class="prof-avs" style="gap:0">
+          <div class="prof-av av-c" style="z-index:2;margin-right:-8px">C</div>
+          <div class="prof-av av-z">Z</div>
+        </div>
+        <div style="font-size:18px;font-weight:700;margin-bottom:4px">Carlos & Zulett 💕</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px" id="prof-since">Cargando…</div>
+        <div style="font-size:12px;color:var(--gold);font-style:italic">"La distancia es solo geografía. Nosotros somos algo más."</div>
+      </div>
+      <div class="section-lbl">Estadísticas</div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-num" id="s-games">0</div><div class="stat-lbl">Juegos</div></div>
+        <div class="stat-box"><div class="stat-num" id="s-draws">0</div><div class="stat-lbl">Dibujos</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:var(--gold)" id="s-streak">0</div><div class="stat-lbl">Racha 🔥</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:var(--purple)" id="s-tod">0</div><div class="stat-lbl">V.o Reto</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:var(--gold)" id="s-caps">0</div><div class="stat-lbl">Cápsulas</div></div>
+        <div class="stat-box"><div class="stat-num" id="s-dates">0</div><div class="stat-lbl">Citas</div></div>
+      </div>
+      <div class="section-lbl">Logros</div>
+      <div class="badge-grid">
+        <div class="badge-box" id="b-first">🎉<div class="badge-lbl">Primer día</div></div>
+        <div class="badge-box locked" id="b-art">🎨<div class="badge-lbl">Artistas</div></div>
+        <div class="badge-box locked" id="b-streak7">🔥<div class="badge-lbl">Racha 7d</div></div>
+        <div class="badge-box locked" id="b-games10">🎮<div class="badge-lbl">10 partidas</div></div>
+        <div class="badge-box locked" id="b-tod20">🎭<div class="badge-lbl">Atrevidos</div></div>
+        <div class="badge-box locked" id="b-date1">💑<div class="badge-lbl">1ª Cita</div></div>
+        <div class="badge-box locked" id="b-cap1">📮<div class="badge-lbl">1ª Cápsula</div></div>
+        <div class="badge-box locked" id="b-legend">💎<div class="badge-lbl">Leyenda</div></div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:10px" id="badge-count">Cargando logros…</div>
+      <div style="margin-top:16px" class="card">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px">⚙️ Fecha de inicio de la relación</div>
+        <div class="row">
+          <input type="date" id="prof-rel-date" style="flex:1">
+          <button class="btn btn-primary" style="font-size:12px;padding:8px 14px" onclick="saveRelDateProfile()">Guardar</button>
+        </div>
+      </div>
+      <div style="margin-top:10px;text-align:center">
+        <button class="btn btn-ghost" onclick="switchUser()" style="font-size:12px">🔄 Cambiar de usuario</button>
+      </div>
+    </div>
+
+  </div><!-- /page-wrap -->
+</div><!-- /app -->
+
+<div id="toast"></div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     FIREBASE + APP LOGIC
+════════════════════════════════════════════════════════════════ -->
+<script type="module">
+import { initializeApp }         from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getAnalytics }          from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js';
+import {
+  getFirestore, doc, setDoc, getDoc, updateDoc,
+  onSnapshot, arrayUnion, serverTimestamp, collection, addDoc, query, orderBy, getDocs
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+/* ── FIREBASE ─────────────────────────────────────── */
+const FB = {
+  apiKey:"AIzaSyAZMyQDSairUGQIKudrv2n92UeNPA5hdWc",
+  authDomain:"nuestro-espacio-1c943.firebaseapp.com",
+  projectId:"nuestro-espacio-1c943",
+  storageBucket:"nuestro-espacio-1c943.firebasestorage.app",
+  messagingSenderId:"49496344002",
+  appId:"1:49496344002:web:489bff430dbd932e96425b",
+  measurementId:"G-MV3R1D92T1"
+};
+const fbApp = initializeApp(FB);
+getAnalytics(fbApp);
+const db = getFirestore(fbApp);
+const CID = 'carlos-zulett';
+
+/* ── STATE ────────────────────────────────────────── */
+let STATE = {
+  currentUser:'carlos',
+  xp:0, level:1,
+  gamesPlayed:0, drawingsSaved:0, streak:1,
+  todVerdades:0, todRetos:0, datesCompleted:0, capsulesSaved:0,
+  badges:['first'],
+  relStart:null,
+  activities:[],
+};
+
+/* ── HELPERS ──────────────────────────────────────── */
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+function setSyncStatus(ok,txt){
+  document.getElementById('sync-dot').style.background=ok?'#4ade80':'#facc15';
+  document.getElementById('sync-txt').textContent=txt;
+}
+function animNum(id,target){
+  const el=document.getElementById(id); if(!el)return;
+  let v=0;const step=()=>{v=Math.min(v+Math.max(1,Math.ceil((target-v)/10)),target);el.textContent=v;if(v<target)requestAnimationFrame(step);};step();
+}
+
+/* ── LEVELS ───────────────────────────────────────── */
+const LEVELS=[
+  {name:'Nuevos Viajeros',max:500},{name:'Compañeros',max:1500},
+  {name:'Cómplices',max:3500},{name:'Inseparables',max:7000},
+  {name:'Almas Gemelas',max:15000},{name:'Leyenda del Amor',max:999999}
+];
+const LEVEL_THRESH=[0,500,1500,3500,7000,15000];
+function getLevelData(xp){
+  let li=0;
+  for(let i=0;i<LEVEL_THRESH.length;i++) if(xp>=LEVEL_THRESH[i]) li=i;
+  const lv=LEVELS[li];
+  const prev=LEVEL_THRESH[li];
+  const pct=Math.min(100,Math.round(((xp-prev)/(lv.max-prev))*100));
+  return{level:li+1,name:lv.name,pct};
+}
+
+/* ── FIREBASE SAVE / LOAD ─────────────────────────── */
+async function fbSave(extra={}){
+  try{
+    await setDoc(doc(db,'couples',CID),{...STATE,...extra,updatedAt:serverTimestamp()},{merge:true});
+    setSyncStatus(true,'Guardado ✓');
+  }catch(e){setSyncStatus(false,'Sin conexión');}
+}
+async function fbLoad(){
+  try{
+    const s=await getDoc(doc(db,'couples',CID));
+    if(s.exists()){
+      const d=s.data();
+      Object.assign(STATE,{
+        xp:d.xp||0, level:d.level||1,
+        gamesPlayed:d.gamesPlayed||0, drawingsSaved:d.drawingsSaved||0,
+        streak:d.streak||1, todVerdades:d.todVerdades||0,
+        todRetos:d.todRetos||0, datesCompleted:d.datesCompleted||0,
+        capsulesSaved:d.capsulesSaved||0,
+        badges:d.badges||['first'], relStart:d.relStart||null,
+        activities:d.activities||[],
+      });
+    } else {
+      await fbSave({createdAt:serverTimestamp()});
+      toast('¡Bienvenidos Carlos y Zulett! 💕');
+    }
+  }catch(e){setSyncStatus(false,'Sin conexión');}
+}
+
+/* ── PRESENCE ─────────────────────────────────────── */
+async function setPresence(user){
+  try{await setDoc(doc(db,'presence',CID),{[user]:Date.now()},{merge:true});}catch(e){}
+}
+function watchPresence(){
+  try{
+    onSnapshot(doc(db,'presence',CID),(s)=>{
+      if(!s.exists())return;
+      const d=s.data(); const now=Date.now();
+      const cOnline=d.carlos && (now-d.carlos)<90000;
+      const zOnline=d.zulett && (now-d.zulett)<90000;
+      document.getElementById('dot-c').style.background=cOnline?'#4ade80':'#888';
+      document.getElementById('dot-z').style.background=zOnline?'#4ade80':'#888';
+    });
+  }catch(e){}
+}
+
+/* ── REAL-TIME SYNC LISTENER ──────────────────────── */
+function watchState(){
+  try{
+    onSnapshot(doc(db,'couples',CID),(s)=>{
+      if(!s.exists())return;
+      const d=s.data();
+      const prevXP=STATE.xp;
+      Object.assign(STATE,{
+        xp:d.xp||0,gamesPlayed:d.gamesPlayed||0,
+        drawingsSaved:d.drawingsSaved||0,streak:d.streak||1,
+        todVerdades:d.todVerdades||0,todRetos:d.todRetos||0,
+        datesCompleted:d.datesCompleted||0,capsulesSaved:d.capsulesSaved||0,
+        badges:d.badges||['first'],relStart:d.relStart||null,
+        activities:d.activities||[],
+      });
+      if(d.xp>prevXP && prevXP>0) toast(`+${d.xp-prevXP} XP ✨`);
+      renderUI();
+    });
+  }catch(e){}
+}
+
+/* ── ADD XP ───────────────────────────────────────── */
+async function addXP(amount, text, color='var(--pink)'){
+  STATE.xp+=amount;
+  STATE.activities.unshift({text,color,ts:Date.now()});
+  if(STATE.activities.length>15) STATE.activities=STATE.activities.slice(0,15);
+  toast(`+${amount} XP ✨`);
+  renderUI();
+  await fbSave();
+}
+window.addXP=addXP;
+
+/* ── CHECK BADGES ─────────────────────────────────── */
+async function checkBadges(){
+  let changed=false;
+  const unlock=(key)=>{ if(!STATE.badges.includes(key)){STATE.badges.push(key);changed=true;toast(`🏆 Logro desbloqueado: ${key}!`);} };
+  if(STATE.drawingsSaved>=5) unlock('art');
+  if(STATE.streak>=7) unlock('streak7');
+  if(STATE.gamesPlayed>=10) unlock('games10');
+  if(STATE.todVerdades+STATE.todRetos>=20) unlock('tod20');
+  if(STATE.datesCompleted>=1) unlock('date1');
+  if(STATE.capsulesSaved>=1) unlock('cap1');
+  if(STATE.xp>=15000) unlock('legend');
+  if(changed) await fbSave();
+}
+
+/* ── RENDER UI ────────────────────────────────────── */
+function renderUI(){
+  const name=STATE.currentUser==='carlos'?'Carlos':'Zulett';
+  const el=document.getElementById('user-greeting-name');
+  if(el) el.textContent=name;
+  // days
+  if(STATE.relStart){
+    const ms=Date.now()-new Date(STATE.relStart).getTime();
+    const days=Math.max(0,Math.floor(ms/86400000));
+    animNum('days-num',days);
+    const d=new Date(STATE.relStart);
+    document.getElementById('prof-since').textContent=`Juntos desde ${d.toLocaleDateString('es-MX',{year:'numeric',month:'long',day:'numeric'})} · ${days} días`;
+    const pi=document.getElementById('prof-rel-date');
+    if(pi&&!pi._set){pi.value=STATE.relStart;pi._set=true;}
+  }
+  // date display
+  const dd=document.getElementById('date-display');
+  if(dd) dd.textContent=new Date().toLocaleDateString('es-MX',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  // XP
+  const ld=getLevelData(STATE.xp);
+  const lp=document.getElementById('lvl-pill'); if(lp) lp.textContent=`Nivel ${ld.level} · ${ld.name}`;
+  const xl=document.getElementById('xp-lbl'); if(xl) xl.textContent=`${STATE.xp} XP`;
+  const xb=document.getElementById('xp-bar'); if(xb) xb.style.width=ld.pct+'%';
+  // stats
+  animNum('s-games',STATE.gamesPlayed);
+  animNum('s-draws',STATE.drawingsSaved);
+  animNum('s-streak',STATE.streak);
+  animNum('s-tod',STATE.todVerdades+STATE.todRetos);
+  animNum('s-caps',STATE.capsulesSaved);
+  animNum('s-dates',STATE.datesCompleted);
+  animNum('v-count',STATE.todVerdades);
+  animNum('r-count',STATE.todRetos);
+  // badges
+  const ALL_BADGES=['first','art','streak7','games10','tod20','date1','cap1','legend'];
+  ALL_BADGES.forEach(k=>{
+    const el=document.getElementById('b-'+k);
+    if(el) el.classList.toggle('locked',!STATE.badges.includes(k));
+  });
+  const bc=document.getElementById('badge-count');
+  if(bc) bc.textContent=`${STATE.badges.length} / 8 logros desbloqueados`;
+  // feed
+  const fl=document.getElementById('feed-list');
+  if(fl&&STATE.activities.length>0){
+    fl.innerHTML=STATE.activities.slice(0,8).map(a=>{
+      const t=a.ts?timeAgo(a.ts):'';
+      return `<div class="feed-item"><div class="fdot" style="background:${a.color||'var(--pink)'}"></div><div style="flex:1;font-size:11.5px">${a.text}</div><div class="ftime">${t}</div></div>`;
+    }).join('');
+  }
+  // games played label
+  const gpl=document.getElementById('games-played-lbl');
+  if(gpl) gpl.textContent=`Basada en ${STATE.gamesPlayed} partidas`;
+  // capsules
+  renderCapsules();
+  checkBadges();
+}
+function timeAgo(ts){
+  const s=Math.floor((Date.now()-ts)/1000);
+  if(s<60) return 'ahora';if(s<3600) return `${Math.floor(s/60)}m`;
+  if(s<86400) return `${Math.floor(s/3600)}h`;return `${Math.floor(s/86400)}d`;
+}
+
+/* ── USER SELECTION ───────────────────────────────── */
+window.selectUser=function(user){
+  STATE.currentUser=user;
+  localStorage.setItem('ne_user',user);
+  document.getElementById('splash').classList.remove('show');
+  document.getElementById('app').style.display='flex';
+  setPresence(user);
+  watchPresence();
+  renderUI();
+  toast(`Bienvenid${user==='carlos'?'o':'a'}, ${user==='carlos'?'Carlos':'Zulett'}! 💕`);
+};
+window.switchUser=function(){
+  document.getElementById('app').style.display='none';
+  document.getElementById('splash').classList.add('show');
+};
+window.saveRelDate=function(){
+  const v=document.getElementById('rel-date-input').value;
+  if(!v){toast('Elige una fecha');return;}
+  STATE.relStart=v;fbSave();renderUI();
+  toast('Fecha guardada 💕');
+};
+window.saveRelDateProfile=function(){
+  const v=document.getElementById('prof-rel-date').value;
+  if(!v){toast('Elige una fecha');return;}
+  STATE.relStart=v;fbSave();renderUI();
+  toast('Fecha actualizada 💕');
+};
+
+/* ── NAVIGATION ───────────────────────────────────── */
+window.go=function(id,tab){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.getElementById('page-wrap').scrollTo(0,0);
+  if(tab) tab.classList.add('active');
+  else document.querySelectorAll('.tab').forEach(t=>{
+    if(t.getAttribute('onclick')&&t.getAttribute('onclick').includes("'"+id+"'")) t.classList.add('active');
+  });
+  if(id==='wheel') setTimeout(()=>drawWheel(wAngle),50);
+};
+
+/* ══════════════════════════════════════════════════════
+   DRAW MODULE
+══════════════════════════════════════════════════════ */
+const dcv=document.getElementById('draw-canvas');
+const dctx=dcv.getContext('2d');
+let drawColor='#E8547A', curBrush=5, drawTool='draw', isDrawing=false;
+let localStrokes=[], curStroke=[], lastPt=null;
+
+dctx.fillStyle='#0D0918';dctx.fillRect(0,0,700,380);
+
+function getDrawPt(e){
+  const r=dcv.getBoundingClientRect(), sx=dcv.width/r.width, sy=dcv.height/r.height;
+  const src=e.touches?e.touches[0]:e;
+  return{x:(src.clientX-r.left)*sx,y:(src.clientY-r.top)*sy};
+}
+function drawLine(x1,y1,x2,y2,c,s,erase){
+  dctx.beginPath();
+  dctx.globalCompositeOperation=erase?'destination-out':'source-over';
+  dctx.moveTo(x1,y1);dctx.lineTo(x2,y2);
+  dctx.strokeStyle=erase?'rgba(0,0,0,1)':c;
+  dctx.lineWidth=s;dctx.lineCap='round';dctx.lineJoin='round';
+  dctx.stroke();dctx.globalCompositeOperation='source-over';
+}
+function onDrawDown(e){e.preventDefault();isDrawing=true;const p=getDrawPt(e);lastPt=p;curStroke=[{x:p.x,y:p.y}];}
+function onDrawMove(e){e.preventDefault();if(!isDrawing)return;const p=getDrawPt(e);if(lastPt)drawLine(lastPt.x,lastPt.y,p.x,p.y,drawColor,curBrush,drawTool==='erase');lastPt=p;curStroke.push({x:p.x,y:p.y});}
+async function onDrawUp(e){
+  e.preventDefault();isDrawing=false;lastPt=null;
+  if(curStroke.length<2){curStroke=[];return;}
+  const stroke={pts:curStroke,c:drawColor,s:curBrush,erase:drawTool==='erase',author:STATE.currentUser,ts:Date.now()};
+  localStrokes.push(stroke);curStroke=[];
+  document.getElementById('draw-status-txt').textContent='Sincronizando…';
+  try{
+    await setDoc(doc(db,'drawings',CID),{strokes:localStrokes,lastAuthor:STATE.currentUser,ts:serverTimestamp()},{merge:true});
+    document.getElementById('draw-status-txt').textContent='Sincronizado ✓';
+  }catch(err){document.getElementById('draw-status-txt').textContent='Sin conexión';}
+}
+dcv.addEventListener('mousedown',onDrawDown);dcv.addEventListener('mousemove',onDrawMove);dcv.addEventListener('mouseup',onDrawUp);dcv.addEventListener('mouseleave',onDrawUp);
+dcv.addEventListener('touchstart',onDrawDown,{passive:false});dcv.addEventListener('touchmove',onDrawMove,{passive:false});dcv.addEventListener('touchend',onDrawUp,{passive:false});
+
+function replayStrokes(strokes){
+  dctx.fillStyle='#0D0918';dctx.fillRect(0,0,700,380);
+  strokes.forEach(st=>{
+    if(st.pts.length<2)return;
+    dctx.beginPath();dctx.globalCompositeOperation=st.erase?'destination-out':'source-over';
+    dctx.moveTo(st.pts[0].x,st.pts[0].y);
+    for(let i=1;i<st.pts.length;i++) dctx.lineTo(st.pts[i].x,st.pts[i].y);
+    dctx.strokeStyle=st.erase?'rgba(0,0,0,1)':st.c;dctx.lineWidth=st.s;dctx.lineCap='round';dctx.lineJoin='round';dctx.stroke();
+    dctx.globalCompositeOperation='source-over';
+  });
+}
+
+// Watch drawing in real-time
+try{
+  onSnapshot(doc(db,'drawings',CID),(s)=>{
+    if(!s.exists())return;
+    const d=s.data();
+    if(d.lastAuthor!==STATE.currentUser&&d.strokes){
+      localStrokes=d.strokes;replayStrokes(localStrokes);
+    }
+  });
+}catch(e){}
+
+window.setDrawColor=function(c,el){drawColor=c;document.querySelectorAll('.c-dot').forEach(d=>d.classList.remove('sel'));el.classList.add('sel');if(drawTool==='erase')setDrawTool('draw',document.getElementById('btn-pen'));};
+window.setDrawTool=function(t,el){drawTool=t;document.querySelectorAll('.tool-btn').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');};
+window.clearDraw=async function(){
+  dctx.fillStyle='#0D0918';dctx.fillRect(0,0,700,380);
+  localStrokes=[];
+  try{await setDoc(doc(db,'drawings',CID),{strokes:[],lastAuthor:STATE.currentUser,ts:serverTimestamp()});}catch(e){}
+  toast('Canvas limpiado 🗑️');
+};
+window.saveDraw=async function(){
+  STATE.drawingsSaved++;
+  await addXP(40,`🎨 Guardaron un dibujo juntos`,'#7B5EA7');
+  const sl=document.getElementById('saved-list');
+  const d=document.createElement('div');
+  d.style.cssText='font-size:11px;color:var(--muted);margin-top:4px';
+  d.textContent=`✓ Dibujo #${STATE.drawingsSaved} guardado · ${new Date().toLocaleDateString('es-MX')}`;
+  sl.prepend(d);
+  try{await updateDoc(doc(db,'couples',CID),{drawingsSaved:STATE.drawingsSaved});}catch(e){}
+  toast('Dibujo guardado 💾 +40 XP');
+};
+window.curBrush=curBrush;
+
+/* ══════════════════════════════════════════════════════
+   WHEEL
+══════════════════════════════════════════════════════ */
+const WCATS=[
+  {label:'Relajada',color:'#4A9FE0',emoji:'☁️'},
+  {label:'Divertida',color:'#E8C43A',emoji:'🌟'},
+  {label:'Romántica',color:'#E8547A',emoji:'💕'},
+  {label:'Profunda',color:'#7B5EA7',emoji:'🌌'},
+  {label:'Coqueta',color:'#E07A4A',emoji:'❤️'},
+  {label:'Personal',color:'#4ABF8A',emoji:'✨'}
+];
+const WACTS={
+  'Relajada':{name:'Noche de película',desc:'Elijan juntos una película, sincronicen el inicio y véanla al mismo tiempo con micrófono abierto.',time:'~2 horas',dif:'Fácil'},
+  'Divertida':{name:'Karaoke virtual',desc:'Canten su canción favorita juntos en videollamada. El que se ría primero pierde.',time:'~30 min',dif:'Fácil'},
+  'Romántica':{name:'Carta de 5 minutos',desc:'Escriban una carta corta el uno para el otro ahora mismo, sin borradores. Solo corazón puro.',time:'~20 min',dif:'Especial'},
+  'Profunda':{name:'Mapa de sueños',desc:'Compartan 3 cosas que quieren vivir juntos. Descríbanlas como si ya las estuvieran viviendo.',time:'~45 min',dif:'Medio'},
+  'Coqueta':{name:'Foto sorpresa',desc:'Tómense una foto en este momento exacto sin prepararse y compártanla tal cual.',time:'~10 min',dif:'Fácil'},
+  'Personal':{name:'Actividad secreta',desc:'Una actividad especial que solo Carlos y Zulett conocen. ¡Créenla juntos ahora!',time:'Variable',dif:'Personalizado'}
+};
+const wc=document.getElementById('wcanvas');
+const wctx=wc.getContext('2d');
+const WN=WCATS.length, WARC=(2*Math.PI)/WN;
+let wAngle=0, wSpinning=false;
+
+function drawWheel(rot){
+  wctx.clearRect(0,0,280,280);
+  const cx=140,cy=140,r=118;
+  for(let i=0;i<WN;i++){
+    const s=rot+i*WARC-Math.PI/2,e=s+WARC;
+    wctx.beginPath();wctx.moveTo(cx,cy);wctx.arc(cx,cy,r,s,e);wctx.closePath();
+    wctx.fillStyle=WCATS[i].color;wctx.fill();
+    wctx.strokeStyle='rgba(13,9,24,.5)';wctx.lineWidth=1.5;wctx.stroke();
+    wctx.save();wctx.translate(cx,cy);wctx.rotate(s+WARC/2);wctx.textAlign='right';
+    wctx.fillStyle='white';wctx.font='bold 10.5px system-ui';
+    wctx.fillText(WCATS[i].emoji+' '+WCATS[i].label,r-6,4);wctx.restore();
+  }
+  wctx.beginPath();wctx.arc(cx,cy,18,0,2*Math.PI);
+  wctx.fillStyle='#0D0918';wctx.fill();
+  wctx.strokeStyle='rgba(255,255,255,.1)';wctx.lineWidth=1.5;wctx.stroke();
+  wctx.fillStyle='white';wctx.font='14px system-ui';wctx.textAlign='center';wctx.textBaseline='middle';
+  wctx.fillText('💕',cx,cy);
+  wctx.beginPath();wctx.moveTo(cx+r+9,cy);wctx.lineTo(cx+r-7,cy-7);wctx.lineTo(cx+r-7,cy+7);
+  wctx.closePath();wctx.fillStyle='white';wctx.fill();
+}
+drawWheel(0);
+
+window.spinWheel=function(){
+  if(wSpinning)return;wSpinning=true;
+  const btn=document.getElementById('spin-btn');btn.disabled=true;btn.textContent='⏳ Girando…';
+  document.getElementById('wheel-result').innerHTML='';
+  const tot=(5+Math.random()*8)*2*Math.PI,dur=3200,st=performance.now(),sa=wAngle;
+  function anim(now){
+    const t=Math.min((now-st)/dur,1),ease=1-Math.pow(1-t,4);
+    wAngle=sa+tot*ease;drawWheel(wAngle);
+    if(t<1){requestAnimationFrame(anim);}
+    else{
+      wSpinning=false;btn.disabled=false;btn.textContent='🎲 Girar ruleta';
+      const norm=(((-wAngle%(2*Math.PI))+(2*Math.PI))%(2*Math.PI));
+      const idx=Math.floor((norm/(2*Math.PI))*WN)%WN;
+      const cat=WCATS[idx],act=WACTS[cat.label];
+      document.getElementById('wheel-result').innerHTML=`
+        <div class="activity-result">
+          <div class="act-cat">${cat.emoji} ${cat.label}</div>
+          <div class="act-title">${act.name}</div>
+          <div class="act-desc">${act.desc}</div>
+          <div class="act-meta"><span>⏱ ${act.time}</span><span>⭐ ${act.dif}</span></div>
+          <div class="row">
+            <button class="btn btn-primary col" onclick="completeActivity('${act.name}')">✓ ¡La hacemos!</button>
+            <button class="btn btn-ghost" onclick="spinWheel()">↩ Girar</button>
+          </div>
+        </div>`;
+    }
+  }
+  requestAnimationFrame(anim);
+};
+window.completeActivity=async function(name){
+  await addXP(50,`🎡 Actividad completada: ${name}`,'#C9963A');
+  document.getElementById('wheel-result').innerHTML=`<div class="card" style="text-align:center;margin-top:10px"><span style="color:var(--gold);font-size:15px;font-weight:600">+50 XP ✨</span><div style="font-size:11px;color:var(--muted);margin-top:4px">"${name}" marcada como completada 💕</div></div>`;
+};
+
+/* ══════════════════════════════════════════════════════
+   TRUTH OR DARE
+══════════════════════════════════════════════════════ */
+const TOD_CARDS={
+  suave:{
+    verdad:["¿Cuál es tu recuerdo favorito conmigo?","¿Qué canción te recuerda a mí al instante?","¿Qué fue lo primero que pensaste cuando me viste por primera vez?","¿Qué es lo que más te hace reír de mí?","¿Cuál es la cosa pequeña que hago y que más te gusta?","¿Qué es lo que más esperas de vernos pronto?"],
+    reto:["Dibuja cómo me imaginas ahora mismo y muéstrame","Mándame una foto de lo que tienes en la mano ahora","Di algo romántico sin usar la letra 'a'","Canta el primer verso de nuestra canción favorita","Describe nuestra historia en solo 3 palabras"]
+  },
+  romantica:{
+    verdad:["¿Cómo me describirías a alguien que no me conoce?","¿Cuál sueño quieres que cumplamos juntos?","¿Qué es lo que más extrañas de no estar cerca?","¿Cuándo fue el momento en que supiste que yo era especial para ti?","¿Qué cosa tuya quisieras mejorar por nosotros?","¿Qué significa para ti que sigamos juntos a pesar de la distancia?"],
+    reto:["Escribe una rima de 2 versos sobre lo que sientes por mí","Mándame tu selfie más honesta del momento","Describe nuestro plan perfecto para la próxima vez que nos veamos","Cuéntame algo que nunca te hayas atrevido a decirme antes","Lista 5 cosas que amas de mí en menos de 1 minuto"]
+  },
+  profunda:{
+    verdad:["¿Cuál es tu mayor miedo en esta relación?","¿Qué necesitas de mí que aún no me has pedido?","¿En qué momento de nuestra relación sentiste que era real y para siempre?","¿Qué cosa de nuestra relación te hace más orgulloso/a?","¿Cómo imaginas que seremos en 10 años?","¿Hay algo que sientas que yo no entiendo bien de ti?"],
+    reto:["Escríbeme una carta en 5 minutos, sin borrar nada","Cuéntame algo que te da vergüenza y que nunca le has dicho a nadie","Di en voz alta lo que sientes por mí, como si fuera la primera vez","Mándame una foto de algo que represente lo que sientes por mí ahora mismo","Descríbeme el momento exacto en que te enamoraste de mí"]
+  },
+  atrevida:{
+    verdad:["¿Cuál es la cosa más atrevida que has pensado hacer cuando nos veamos?","¿Qué parte de mí extrañas más físicamente?","¿Cuál fue el momento más íntimo que hemos compartido, aunque sea virtual?","¿Qué te pone más nervioso/a de pensar en vernos pronto?","¿Hay algo que quieras que hagamos juntos y no me hayas dicho?","¿Cuál sería nuestra canción si pudiéramos bailar solos esta noche?"],
+    reto:["Grábate diciéndome que me amas en un idioma diferente","Envíame una nota de voz cantando algo solo para mí","Descríbeme en detalle cómo sería nuestro primer día juntos sin distancia","Mándame el mensaje más tierno que sepas escribir","Haz tu pose favorita y mándame la foto ahora mismo"]
+  }
+};
+let todCat='suave', todFlipped=false, todType='verdad', todRound=1, todTurn='carlos';
+
+window.setTodCat=function(cat,el){
+  todCat=cat;
+  document.querySelectorAll('.tod-cat-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');todFlipped=false;
+  document.getElementById('flip-wrap').classList.remove('flipped');
+};
+window.flipTod=function(){
+  todFlipped=!todFlipped;
+  document.getElementById('flip-wrap').classList.toggle('flipped',todFlipped);
+  if(todFlipped){
+    const pool=TOD_CARDS[todCat][todType];
+    document.getElementById('tod-q-text').textContent=pool[Math.floor(Math.random()*pool.length)];
+  }
+};
+window.chooseTod=function(type){
+  todType=type;
+  const p=document.getElementById('tod-pill');
+  p.textContent=type.toUpperCase();
+  p.className='tod-type-pill'+(type==='reto'?' reto':'');
+  if(!todFlipped) window.flipTod(); else{
+    const pool=TOD_CARDS[todCat][todType];
+    document.getElementById('tod-q-text').textContent=pool[Math.floor(Math.random()*pool.length)];
+  }
+};
+window.nextTod=async function(){
+  todRound++;todFlipped=false;
+  document.getElementById('flip-wrap').classList.remove('flipped');
+  document.getElementById('tod-round-lbl').textContent=`Ronda ${todRound}`;
+  todTurn=todTurn==='carlos'?'zulett':'carlos';
+  const isC=todTurn==='carlos';
+  document.getElementById('turn-av').textContent=isC?'C':'Z';
+  document.getElementById('turn-av').className='nav-av '+(isC?'av-c':'z-av av-z');
+  document.getElementById('turn-name').textContent=`Turno de ${isC?'Carlos':'Zulett'}`;
+  if(todType==='verdad') STATE.todVerdades++;
+  else STATE.todRetos++;
+  await addXP(25,`🎲 ${todType==='verdad'?'Verdad respondida':'Reto completado'} (${todCat})`,'#7B5EA7');
+  try{await updateDoc(doc(db,'couples',CID),{todVerdades:STATE.todVerdades,todRetos:STATE.todRetos});}catch(e){}
+};
+
+/* ══════════════════════════════════════════════════════
+   DATE MODE
+══════════════════════════════════════════════════════ */
+const DATE_STEPS=[
+  {title:'Bienvenida romántica 🌙',desc:'Tómense 2 minutos para prepararse. Pongan su canción favorita de fondo, bajen la luz si pueden, y envíense una foto de cómo están ahora mismo. Este momento empieza aquí.'},
+  {title:'Preguntas rompehielos 💬',desc:'Respondan estos 3 temas en orden:\n\n1. "¿Qué fue lo mejor de tu día hoy?"\n\n2. "¿En qué momento del día pensaste en mí sin querer?"\n\n3. "Si pudieras estar en cualquier lugar del mundo ahora mismo, ¿dónde sería y conmigo?"'},
+  {title:'Minijuego: ¿Qué prefieres? ⚡',desc:'Jueguen una ronda de "¿Qué prefieres?". Cada uno elige y luego comparan:\n\n• Playa ☀️ o Montaña ⛰️\n• Mañana 🌅 o Noche 🌙\n• Cocinar juntos 🍳 o Salir a cenar 🍽️\n• Serie de Netflix 📺 o Película en el cine 🎬'},
+  {title:'Actividad creativa 🎨',desc:'Abran juntos el módulo de Dibujar y hagan un boceto rápido de "nuestro hogar soñado". No importa si no saben dibujar — ese es el chiste. Tómense 10 minutos y luego muéstrense el resultado.'},
+  {title:'Pregunta profunda 🌌',desc:'"Si mañana se acabara la distancia y pudiéramos estar juntos para siempre, ¿cuál sería la primera cosa que harías al verme?"\n\nTómense unos minutos para responder de verdad. Sin prisa.'},
+  {title:'Cierre especial 💗',desc:'Para terminar esta cita:\n\n✨ Díganse mutuamente UNA cosa que aman del otro que no le han dicho esta semana.\n\n✨ Luego cuenten hasta 3 y digan al mismo tiempo "Te amo / Te quiero" o como se digan ustedes.\n\n¡Esta cita queda guardada para siempre en su Nuestro Espacio! 💕'},
+];
+let dateDur=60, dateStep=0;
+
+window.pickDur=function(min,el){dateDur=min;document.querySelectorAll('.dur-card').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');};
+window.startDateMode=async function(){
+  dateStep=0;
+  document.getElementById('date-select').style.display='none';
+  document.getElementById('date-flow').style.display='block';
+  document.getElementById('date-summary').style.display='none';
+  renderDateStep();
+  await addXP(200,'💑 Iniciaron el Modo Cita','#C9963A');
+};
+function renderDateStep(){
+  const sb=document.getElementById('steps-bar');
+  sb.innerHTML=DATE_STEPS.map((_,i)=>`<div class="step-dot ${i<dateStep?'done':i===dateStep?'cur':''}"></div>`).join('');
+  const s=DATE_STEPS[dateStep];
+  document.getElementById('date-step-card').innerHTML=`
+    <div class="date-step-card">
+      <div class="step-badge">Paso ${dateStep+1} de ${DATE_STEPS.length}</div>
+      <div class="step-title">${s.title}</div>
+      <div class="step-desc">${s.desc}</div>
+    </div>`;
+  document.getElementById('date-back').style.display=dateStep>0?'block':'none';
+  document.getElementById('date-next').textContent=dateStep===DATE_STEPS.length-1?'🎉 Terminar cita':'Siguiente →';
+}
+window.stepNext=async function(){
+  if(dateStep===DATE_STEPS.length-1){
+    document.getElementById('date-flow').style.display='none';
+    document.getElementById('date-summary').style.display='block';
+    document.getElementById('date-summary').innerHTML=`
+      <div class="card" style="text-align:center;padding:28px">
+        <div style="font-size:40px;margin-bottom:10px">🎉</div>
+        <div style="font-size:20px;font-weight:700;margin-bottom:8px">¡Cita completada!</div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:18px">Pasaron por los 6 momentos juntos.<br>Esta cita quedará en su memoria para siempre. 💕</div>
+        <div style="font-size:15px;font-weight:600;color:var(--gold);margin-bottom:16px">+300 XP ganados ✨</div>
+        <div class="row" style="justify-content:center">
+          <button class="btn btn-grad" onclick="resetDateMode()">💑 Nueva cita</button>
+        </div>
+      </div>`;
+    STATE.datesCompleted++;
+    await addXP(100,'💑 Completaron el Modo Cita completo','#C9963A');
+    try{await updateDoc(doc(db,'couples',CID),{datesCompleted:STATE.datesCompleted});}catch(e){}
+  } else { dateStep++;renderDateStep(); }
+};
+window.stepBack=function(){if(dateStep>0){dateStep--;renderDateStep();}};
+window.resetDateMode=function(){
+  dateStep=0;
+  document.getElementById('date-select').style.display='block';
+  document.getElementById('date-flow').style.display='none';
+  document.getElementById('date-summary').style.display='none';
+};
+
+/* ══════════════════════════════════════════════════════
+   CAPSULES
+══════════════════════════════════════════════════════ */
+window.toggleCapForm=function(){
+  const f=document.getElementById('cap-form');
+  f.style.display=f.style.display==='none'?'block':'none';
+};
+window.saveCapsule=async function(){
+  const title=document.getElementById('cap-title').value.trim();
+  const msg=document.getElementById('cap-msg').value.trim();
+  const openDate=document.getElementById('cap-open-date').value;
+  if(!title||!msg||!openDate){toast('Completa todos los campos');return;}
+  const cap={title,msg,openDate,createdBy:STATE.currentUser,createdAt:Date.now(),opened:false};
+  try{
+    await addDoc(collection(db,'capsules',CID,'items'),cap);
+    STATE.capsulesSaved++;
+    await addXP(100,`📮 Cápsula sellada: "${title}"`,'#C9963A');
+    try{await updateDoc(doc(db,'couples',CID),{capsulesSaved:STATE.capsulesSaved});}catch(e){}
+    toast('Cápsula sellada 💌 +100 XP');
+    document.getElementById('cap-title').value='';
+    document.getElementById('cap-msg').value='';
+    document.getElementById('cap-open-date').value='';
+    document.getElementById('cap-form').style.display='none';
+    renderCapsules();
+  }catch(e){toast('Error al guardar. Verifica Firebase.');}
+};
+async function renderCapsules(){
+  try{
+    const q2=query(collection(db,'capsules',CID,'items'),orderBy('createdAt'));
+    const snap=await getDocs(q2);
+    const all=[]; snap.forEach(d=>all.push({id:d.id,...d.data()}));
+    const today=new Date().toISOString().split('T')[0];
+    const pending=all.filter(c=>!c.opened&&c.openDate>today);
+    const toOpen=all.filter(c=>!c.opened&&c.openDate<=today);
+    const opened=all.filter(c=>c.opened);
+    const pEl=document.getElementById('caps-pending');
+    const oEl=document.getElementById('caps-opened');
+    if(pending.length+toOpen.length===0){
+      pEl.innerHTML=`<div class="card" style="color:var(--muted);font-size:12px">Aún no hay cápsulas. ¡Crea la primera! 💌</div>`;
+    } else {
+      pEl.innerHTML=[...toOpen.map(c=>`
+        <div class="cap-card highlight" style="border-left-color:var(--pink)">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div>
+              <div style="font-size:13px;font-weight:500;color:var(--pink)">🔔 ¡Lista para abrir! — ${c.title}</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px">Creada por ${c.createdBy==='carlos'?'Carlos':'Zulett'}</div>
+            </div>
+            <button class="btn btn-primary" style="font-size:11px;padding:5px 12px" onclick="openCapsule('${c.id}','${c.title.replace(/'/g,"\\'")}','${c.msg.replace(/'/g,"\\'")}')">Abrir 💌</button>
+          </div>
+        </div>`),
+        ...pending.map(c=>{
+          const ms=new Date(c.openDate).getTime()-Date.now();
+          const days=Math.max(0,Math.ceil(ms/86400000));
+          const pct=Math.min(100,Math.round((1-ms/(30*86400000))*100));
+          return `<div class="cap-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+              <div><div style="font-size:13px;font-weight:500">📮 ${c.title}</div><div style="font-size:11px;color:var(--muted);margin-top:2px">Por ${c.createdBy==='carlos'?'Carlos':'Zulett'} · Abre: ${c.openDate}</div></div>
+              <div style="font-size:12px;color:var(--gold);font-weight:600">${days}d</div>
+            </div>
+            <div class="cap-progress"><div class="cap-prog-fill" style="width:${pct}%"></div></div>
+            <div style="font-size:10px;color:var(--dim)">Se abre el ${new Date(c.openDate).toLocaleDateString('es-MX',{year:'numeric',month:'long',day:'numeric'})}</div>
+          </div>`;
+        })].join('');
+    }
+    oEl.innerHTML=opened.length===0
+      ?`<div class="card" style="color:var(--muted);font-size:12px">Aquí aparecerán las cápsulas que ya abrieron 📖</div>`
+      :opened.map(c=>`<div class="cap-card"><div style="font-size:13px;font-weight:500">📖 ${c.title}</div><div style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5">${c.msg.substring(0,120)}${c.msg.length>120?'…':''}</div><div style="font-size:10px;color:var(--dim);margin-top:6px">Abierta el ${c.openDate} · por ${c.createdBy==='carlos'?'Carlos':'Zulett'}</div></div>`).join('');
+  }catch(e){}
+}
+window.openCapsule=async function(id,title,msg){
+  if(!confirm(`¿Abrir la cápsula "${title}"? Esto no se puede deshacer.`)) return;
+  try{
+    const {updateDoc:upd}=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+    await upd(doc(db,'capsules',CID,'items',id),{opened:true,openedAt:Date.now()});
+    toast(`📖 Cápsula abierta: "${title}" 💕`);
+    await addXP(150,`📮 Abrieron la cápsula: "${title}"`,'#C9963A');
+    renderCapsules();
+    setTimeout(()=>alert(`💌 Mensaje de la cápsula:\n\n"${msg}"`),500);
+  }catch(e){toast('Error al abrir la cápsula');}
+};
+
+/* ══════════════════════════════════════════════════════
+   GAMES
+══════════════════════════════════════════════════════ */
+const TRIVIA=[
+  {q:"¿Cuál es la comida favorita de tu pareja?",hint:"¡Solo ustedes lo saben!"},
+  {q:"¿En qué mes se conocieron Carlos y Zulett?",hint:"Momento que cambió todo 💕"},
+  {q:"¿Cuál fue la primera película que vieron juntos?",hint:"Un buen recuerdo 🎬"},
+  {q:"¿Qué canción asocian con el inicio de su historia?",hint:"Su canción especial 🎵"},
+  {q:"¿Cuál es el lugar favorito donde se han sentido más cerca?",hint:"Un lugar en el corazón"},
+  {q:"¿Cuál es el emoji que más se mandan?",hint:"El que nunca falta 😊"},
+  {q:"¿Qué es lo primero que hace tu pareja al despertar?",hint:"La rutina de las mañanas"},
+];
+const PREFER_PAIRS=[["☀️ Playa","⛰️ Montaña"],["🌅 Mañana","🌙 Noche"],["🍳 Cocinar juntos","🍽️ Salir a cenar"],["📺 Ver series","🎬 Película"],["🎤 Karaoke","🎮 Videojuegos"],["☕ Café","🍵 Té"],["🐕 Perros","🐱 Gatos"]];
+const COMPLETE_PHRASES=["Lo que más me gusta de ti es ___","Si pudiera darte algo ahora mismo, te daría ___","Cuando pienso en ti siento ___","Lo que más extraño de ti es ___","Nuestra historia es como ___ porque ___","Contigo aprendí que ___","Mi momento favorito contigo fue ___"];
+const LIKELY_Q=["¿Quién sería más probable que se perdiera en una ciudad nueva?","¿Quién es más probable que llore en una película?","¿Quién cocinaría mejor si tuvieran que hacerlo?","¿Quién sería más probable que hablara con extraños?","¿Quién olvidaría una fecha importante?","¿Quién elegiría el restaurante?"];
+let triviaIdx=0;
+
+window.startGame=async function(type){
+  STATE.gamesPlayed++;
+  try{await updateDoc(doc(db,'couples',CID),{gamesPlayed:STATE.gamesPlayed});}catch(e){}
+  const area=document.getElementById('game-play-area');
+  if(type==='trivia'){
+    triviaIdx=0;area.innerHTML=triviaCard();
+  } else if(type==='prefer'){
+    const p=PREFER_PAIRS[Math.floor(Math.random()*PREFER_PAIRS.length)];
+    area.innerHTML=`<div class="card" style="margin-top:4px"><div style="font-size:14px;font-weight:600;margin-bottom:14px;text-align:center">⚡ ¿Qué prefieres?</div><div class="row" style="gap:12px"><div class="btn btn-ghost col" style="padding:18px;text-align:center;font-size:20px;cursor:pointer" onclick="preferPick('${p[0]}')">${p[0]}</div><div style="display:flex;align-items:center;color:var(--muted);font-size:12px">vs</div><div class="btn btn-ghost col" style="padding:18px;text-align:center;font-size:20px;cursor:pointer" onclick="preferPick('${p[1]}')">${p[1]}</div></div></div>`;
+  } else if(type==='complete'){
+    const ph=COMPLETE_PHRASES[Math.floor(Math.random()*COMPLETE_PHRASES.length)];
+    area.innerHTML=`<div class="card" style="margin-top:4px"><div style="font-size:14px;font-weight:600;margin-bottom:6px">✍️ Completa la frase</div><div style="font-size:15px;color:var(--pink);margin-bottom:12px;font-style:italic">"${ph}"</div><input type="text" id="phrase-in" placeholder="Tu respuesta…" style="margin-bottom:10px"><button class="btn btn-primary btn-block" onclick="submitPhrase('${ph.replace(/'/g,"\\'")}')">Compartir respuesta 💕</button></div>`;
+  } else if(type==='likely'){
+    const q=LIKELY_Q[Math.floor(Math.random()*LIKELY_Q.length)];
+    area.innerHTML=`<div class="card" style="margin-top:4px"><div style="font-size:14px;font-weight:600;margin-bottom:10px">🙋 ¿Quién es más probable que…?</div><div style="font-size:14px;color:var(--text);margin-bottom:14px;line-height:1.5">"${q}"</div><div class="row"><button class="btn btn-primary col" onclick="likelyPick('Carlos','${q.replace(/'/g,"\\'")}')">👆 Carlos</button><button class="btn btn-ghost col" style="border-color:var(--purple);color:var(--purple)" onclick="likelyPick('Zulett','${q.replace(/'/g,"\\'")}')">👆 Zulett</button></div></div>`;
+  } else if(type==='guess'){
+    const qs=["¿Cuál es tu color favorito?","¿Cuál sería tu cena perfecta?","¿A qué país quieres viajar primero?","¿Qué superpoder elegirías?","¿Cuál es tu canción favorita ahora mismo?"];
+    const q=qs[Math.floor(Math.random()*qs.length)];
+    area.innerHTML=`<div class="card" style="margin-top:4px"><div style="font-size:14px;font-weight:600;margin-bottom:6px">🎯 Adivina mi respuesta</div><div style="font-size:13px;color:var(--muted);margin-bottom:10px">Pregunta secreta para tu pareja:</div><div style="font-size:15px;color:var(--pink);font-style:italic;margin-bottom:12px">"${q}"</div><div style="font-size:12px;color:var(--muted);margin-bottom:10px">1️⃣ Carlos responde primero (en secreto), luego Zulett adivina.</div><input type="text" id="guess-in" placeholder="Escribe tu respuesta…" style="margin-bottom:10px"><button class="btn btn-primary btn-block" onclick="submitGuess()">Revelar respuesta</button></div>`;
+  } else if(type==='compat'){
+    const qs=["¿Playa o montaña?","¿Pizza o tacos?","¿Película o serie?","¿Mañana o noche?","¿Aventura o descanso?"];
+    const q=qs[Math.floor(Math.random()*qs.length)];
+    area.innerHTML=`<div class="card" style="margin-top:4px"><div style="font-size:14px;font-weight:600;margin-bottom:6px">💞 Compatibilidad</div><div style="font-size:15px;color:var(--pink);margin-bottom:12px">"${q}"</div><div class="row"><button class="btn btn-primary col" onclick="compatPick(true)">👆 Primera opción</button><button class="btn btn-ghost col" onclick="compatPick(false)">👆 Segunda opción</button></div></div>`;
+  }
+};
+function triviaCard(){
+  if(triviaIdx>=TRIVIA.length) return `<div class="card" style="text-align:center;padding:20px;margin-top:4px"><div style="font-size:28px;margin-bottom:8px">🎉</div><div style="font-size:15px;font-weight:600;margin-bottom:6px">¡Trivia completada!</div><button class="btn btn-primary" style="margin-top:6px" onclick="finishGame()">+30 XP 🎮</button></div>`;
+  const q=TRIVIA[triviaIdx];
+  return `<div class="card" style="margin-top:4px"><div style="font-size:10px;color:var(--muted);margin-bottom:6px;letter-spacing:.06em">PREGUNTA ${triviaIdx+1} / ${TRIVIA.length}</div><div style="font-size:14px;font-weight:500;margin-bottom:10px;line-height:1.45">${q.q}</div><div style="font-size:11.5px;color:var(--muted);padding:8px 10px;background:rgba(255,255,255,.04);border-radius:8px;margin-bottom:12px">💡 ${q.hint}</div><button class="btn btn-primary" onclick="nextTrivia()">Siguiente →</button></div>`;
+}
+window.nextTrivia=function(){triviaIdx++;document.getElementById('game-play-area').innerHTML=triviaCard();};
+window.preferPick=function(c){document.getElementById('game-play-area').innerHTML=`<div class="card" style="text-align:center;padding:18px;margin-top:4px"><div style="font-size:22px;margin-bottom:6px">${c}</div><div style="font-size:12px;color:var(--muted);margin-bottom:12px">Tu elección: <strong style="color:var(--pink)">${c}</strong><br>¡Comparte con tu pareja y comparen!</div><button class="btn btn-primary" onclick="finishGame()">✓ +30 XP</button></div>`;};
+window.submitPhrase=function(ph){const v=document.getElementById('phrase-in').value;if(!v){toast('Escribe algo');return;}document.getElementById('game-play-area').innerHTML=`<div class="card" style="padding:16px;margin-top:4px"><div style="font-size:11px;color:var(--muted);margin-bottom:4px;font-style:italic">"${ph}"</div><div style="font-size:15px;font-weight:500;margin-bottom:10px;color:var(--pink)">"${v}"</div><div style="font-size:11.5px;color:var(--muted);margin-bottom:12px">¡Compártela con Zulett y pídele que complete la misma frase! 💕</div><button class="btn btn-primary" onclick="finishGame()">✓ +30 XP</button></div>`;};
+window.submitGuess=function(){const v=document.getElementById('guess-in').value;if(!v){toast('Escribe algo');return;}document.getElementById('game-play-area').innerHTML=`<div class="card" style="text-align:center;padding:16px;margin-top:4px"><div style="font-size:22px;margin-bottom:8px">🎯</div><div style="font-size:14px;font-weight:500;margin-bottom:4px">Respuesta de Carlos:</div><div style="font-size:16px;color:var(--pink);font-style:italic;margin-bottom:12px">"${v}"</div><div style="font-size:11.5px;color:var(--muted);margin-bottom:12px">Ahora Zulett tiene que adivinarla. ¡Muéstrale la pantalla al revelar!</div><button class="btn btn-primary" onclick="finishGame()">+30 XP</button></div>`;};
+window.likelyPick=function(who,q){document.getElementById('game-play-area').innerHTML=`<div class="card" style="text-align:center;padding:16px;margin-top:4px"><div style="font-size:13px;color:var(--muted);margin-bottom:6px;font-style:italic">"${q}"</div><div style="font-size:18px;font-weight:600;color:var(--pink);margin-bottom:10px">👆 ${who}</div><div style="font-size:11.5px;color:var(--muted);margin-bottom:12px">¡Comparen resultados con tu pareja!</div><button class="btn btn-primary" onclick="finishGame()">+30 XP</button></div>`;};
+window.compatPick=function(first){document.getElementById('game-play-area').innerHTML=`<div class="card" style="text-align:center;padding:16px;margin-top:4px"><div style="font-size:22px;margin-bottom:8px">💞</div><div style="font-size:13px;color:var(--muted);margin-bottom:8px">Elegiste la <strong style="color:var(--pink)">${first?'primera':'segunda'}</strong> opción<br>¡Compara con tu pareja ahora!</div><button class="btn btn-primary" onclick="finishGame()">+30 XP</button></div>`;};
+window.finishGame=async function(){await addXP(30,'🎮 Partida completada','var(--pink)');document.getElementById('game-play-area').innerHTML='';};
+
+/* ══════════════════════════════════════════════════════
+   STARS
+══════════════════════════════════════════════════════ */
+const stEl=document.getElementById('stars');
+for(let i=0;i<45;i++){
+  const s=document.createElement('div');s.className='star';
+  const sz=Math.random()*2+.5;
+  s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${2+Math.random()*5}s;--del:${-Math.random()*6}s`;
+  stEl.appendChild(s);
+}
+
+/* ══════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════ */
+async function init(){
+  await fbLoad();
+  watchState();
+  // Fill splash rel date if exists
+  if(STATE.relStart){
+    document.getElementById('rel-date-input').value=STATE.relStart;
+  }
+  // Check if user already chosen
+  const saved=localStorage.getItem('ne_user');
+  setTimeout(()=>{
+    document.getElementById('loading').classList.add('out');
+    setTimeout(()=>{
+      document.getElementById('loading').style.display='none';
+      if(saved){
+        STATE.currentUser=saved;
+        document.getElementById('splash').classList.add('show');
+      } else {
+        document.getElementById('splash').classList.add('show');
+      }
+    },500);
+  },2000);
+  renderUI();
+  // Update presence every minute
+  setInterval(()=>{if(STATE.currentUser)setPresence(STATE.currentUser);},60000);
+}
+init();
+</script>
+</body>
+</html>
